@@ -23,6 +23,8 @@
     <string name="automatic_protection_summary">Supervisa solo la clave de la lista de FCM mediante eventos. La comprobación de respaldo cada 30 minutos no despierta deliberadamente el teléfono.</string>
     <string name="persistent_notification">Notificación permanente</string>
     <string name="persistent_notification_summary">Recomendado activado para máxima fiabilidad. Desactívalo para ocultar la notificación y usar solo el modo en segundo plano.</string>
+    <string name="hide_from_recents">Ocultar de recientes</string>
+    <string name="hide_from_recents_summary">Oculta FCM Guard en la pantalla de aplicaciones recientes. Mantén el inicio automático activado y la batería en Sin restricciones para que HyperOS no detenga la protección.</string>
     <string name="actions_title">Herramientas</string>
     <string name="advanced_title">Configuración avanzada</string>
 
