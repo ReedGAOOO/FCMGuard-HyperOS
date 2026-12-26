@@ -192,6 +192,9 @@ public class GuardService extends Service {
 
     private Notification buildNotification(String text) {
         Intent open = new Intent(this, MainActivity.class);
+        if (SettingsGuard.hideFromRecents(this)) {
+            open.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+        }
         PendingIntent pi = PendingIntent.getActivity(
                 this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 

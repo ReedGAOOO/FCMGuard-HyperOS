@@ -23,6 +23,8 @@
     <string name="automatic_protection_summary">Отслеживается только ключ списка FCM по событиям. Резервная проверка раз в 30 минут специально не будит устройство.</string>
     <string name="persistent_notification">Постоянное уведомление</string>
     <string name="persistent_notification_summary">Рекомендуется для максимальной надёжности. Отключите, чтобы скрыть уведомление и использовать только фоновый режим.</string>
+    <string name="hide_from_recents">Скрыть из недавних</string>
+    <string name="hide_from_recents_summary">Скрывает карточку FCM Guard в меню недавних приложений. Оставьте автозапуск включённым и режим батареи Без ограничений, чтобы HyperOS не остановила защиту.</string>
     <string name="actions_title">Инструменты</string>
     <string name="advanced_title">Расширенные настройки</string>
 

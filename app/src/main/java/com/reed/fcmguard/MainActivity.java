@@ -2,6 +2,7 @@ package com.reed.fcmguard;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -67,6 +68,7 @@ public class MainActivity extends Activity {
     private Button scanFcmAppsBtn;
     private Switch protectionSwitch;
     private Switch notificationSwitch;
+    private Switch hideFromRecentsSwitch;
     private Button permissionBtn;
     private RadioGroup appearanceGroup;
     private StickyDashboardLayout dashboard;
@@ -126,6 +128,7 @@ public class MainActivity extends Activity {
         LocaleHelper.migrateLegacyPreference(this);
         configureFullEdgeToEdge();
         setContentView(R.layout.activity_main);
+        applyRecentsVisibility();
         PageTransition.playPending(this);
         applySystemBarInsets();
         bindViews();
@@ -162,13 +165,18 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() {
         // Android is about to recreate the page itself (see PageTransition.captureForRelaunch).
-        if (isChangingConfigurations()) PageTransition.captureForRelaunch(this);
+        if (isChangingConfigurations()) {
+            PageTransition.captureForRelaunch(this);
+        } else if (!isFinishing()) {
+            applyRecentsVisibility();
+        }
         super.onPause();
     }
 
     @Override protected void onResume() {
         super.onResume();
         configureFullEdgeToEdge();
+        applyRecentsVisibility();
         if (SettingsGuard.isProtectionEnabled(this) &&
                 SettingsGuard.usePersistentNotification(this) &&
                 GuardService.canShowPersistentNotification(this)) {
@@ -217,6 +225,7 @@ public class MainActivity extends Activity {
         scanFcmAppsBtn = findViewById(R.id.scanFcmAppsBtn);
         protectionSwitch = findViewById(R.id.protectionSwitch);
         notificationSwitch = findViewById(R.id.notificationSwitch);
+        hideFromRecentsSwitch = findViewById(R.id.hideFromRecentsSwitch);
         permissionBtn = findViewById(R.id.permissionBtn);
         appearanceGroup = findViewById(R.id.appearanceGroup);
         dashboard = findViewById(R.id.root);
@@ -314,6 +323,10 @@ public class MainActivity extends Activity {
             themePanel.dismiss();
             return;
         }
+        if (SettingsGuard.hideFromRecents(this)) {
+            moveTaskToBack(true);
+            return;
+        }
         super.onBackPressed();
     }
 
@@ -389,6 +402,7 @@ public class MainActivity extends Activity {
         suppressSwitchCallbacks = true;
         protectionSwitch.setChecked(SettingsGuard.isProtectionEnabled(this));
         notificationSwitch.setChecked(SettingsGuard.usePersistentNotification(this));
+        hideFromRecentsSwitch.setChecked(SettingsGuard.hideFromRecents(this));
         suppressSwitchCallbacks = false;
 
         protectionSwitch.setOnCheckedChangeListener((buttonView, checked) -> {
@@ -435,6 +449,35 @@ public class MainActivity extends Activity {
             if (SettingsGuard.isProtectionEnabled(this)) startProtectionService();
             refreshStatus(null);
         });
+
+        hideFromRecentsSwitch.setOnCheckedChangeListener((buttonView, checked) -> {
+            if (suppressSwitchCallbacks) return;
+            SettingsGuard.setHideFromRecents(this, checked);
+            applyRecentsVisibility();
+            if (SettingsGuard.isProtectionEnabled(this) &&
+                    SettingsGuard.usePersistentNotification(this) &&
+                    GuardService.canShowPersistentNotification(this)) {
+                startProtectionService();
+            }
+        });
+    }
+
+    /**
+     * Applies the user's Recents visibility setting dynamically via AppTask (API 21+)
+     * instead of a static manifest flag, so turning it back off works reliably.
+     */
+    private void applyRecentsVisibility() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return;
+        boolean hidden = SettingsGuard.hideFromRecents(this);
+        try {
+            ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            if (am == null) return;
+            List<ActivityManager.AppTask> tasks = am.getAppTasks();
+            if (tasks == null) return;
+            for (ActivityManager.AppTask task : tasks) {
+                task.setExcludeFromRecents(hidden);
+            }
+        } catch (Throwable ignored) {}
     }
 
     private void bindActions() {
@@ -853,6 +896,7 @@ public class MainActivity extends Activity {
         suppressSwitchCallbacks = true;
         protectionSwitch.setChecked(enabled);
         notificationSwitch.setChecked(notification);
+        hideFromRecentsSwitch.setChecked(SettingsGuard.hideFromRecents(this));
         suppressSwitchCallbacks = false;
 
         // FCM Guard itself must not be frozen by HyperOS, or nothing repairs the whitelist

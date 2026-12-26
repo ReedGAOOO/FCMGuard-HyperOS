@@ -23,6 +23,8 @@
     <string name="automatic_protection_summary">仅监听 FCM 白名单这一项的变化，主要采用事件触发；30 分钟兜底检查不会主动唤醒休眠中的手机。</string>
     <string name="persistent_notification">常驻通知</string>
     <string name="persistent_notification_summary">建议开启以获得最高可靠性。关闭后会移除通知并切换为纯后台模式，但 HyperOS 更容易终止该服务。</string>
+    <string name="hide_from_recents">从最近任务中隐藏</string>
+    <string name="hide_from_recents_summary">在多任务后台中隐藏 FCM Guard 卡片。请保持“自启动”开启并将电池模式设为“无限制”，以免 HyperOS 停止保护。</string>
     <string name="actions_title">工具</string>
     <string name="advanced_title">高级配置</string>
 
