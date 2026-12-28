@@ -130,6 +130,7 @@ adb shell wm density
 # Only on the disposable CI emulator. First launch may start Android's permission
 # review activity before there is an app process. Exercise the real review flow.
 if [[ "$UI_PASSES" == "install" ]]; then
+  [[ "${GITHUB_ACTIONS:-}" == "true" && "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]] || exit 1
   python3 tools/install_fcmguard.py --allow-legacy-target "$APK" || exit 1
   adb shell pm path "$PKG" | grep -F base.apk || exit 1
   adb logcat -c
@@ -140,6 +141,40 @@ if [[ "$UI_PASSES" == "install" ]]; then
     exit 1
   fi
   log "first launch reached FCM Guard"
+  # AOSP provides SettingsProvider but does not implement Xiaomi's freezer or push policies.
+  adb shell appops set "$PKG" WRITE_SETTINGS allow || exit 1
+  adb shell "settings put system MILLET_NO_RESTRICT_APP 'org.example.alpha, org.example.beta'" || exit 1
+
+  assert_list() {
+    local value="" i
+    for i in $(seq 1 12); do
+      value=$(adb shell settings get system MILLET_NO_RESTRICT_APP | tr -d '\r')
+      if [[ "$value" == "$1" ]]; then
+        log "verified: $value"
+        return 0
+      fi
+      sleep 0.5
+    done
+    log "unexpected test whitelist: $value"
+    adb logcat -b crash -d
+    return 1
+  }
+
+  # Reopen after setting the app-op, which can cause an Android process restart.
+  launch_fresh
+  tap_text 'protect now' || exit 1
+  assert_list 'org.example.alpha, org.example.beta, com.google.android.gms' || exit 1
+  scroll_until_visible 'automatic protection' && tap_text 'automatic protection' || exit 1
+  sleep 2
+  settle_app
+  adb shell settings put system MILLET_NO_RESTRICT_APP org.example.alpha,org.example.gamma || exit 1
+  assert_list 'org.example.alpha,org.example.gamma,com.google.android.gms' || exit 1
+  tap_text 'automatic protection' || exit 1
+  sleep 1
+  adb shell settings put system MILLET_NO_RESTRICT_APP org.example.delta || exit 1
+  sleep 2
+  assert_list 'org.example.delta' || exit 1
+  log "manual, observer and disabled-state checks passed"
   exit 0
 fi
 

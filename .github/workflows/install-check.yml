@@ -7,6 +7,9 @@ on:
     paths:
       - 'tools/install_fcmguard.py'
       - 'tools/ui_screenshots.sh'
+      - 'app/src/main/java/com/reed/fcmguard/MilletList.java'
+      - 'app/src/main/java/com/reed/fcmguard/SettingsGuard.java'
+      - 'app/src/main/java/com/reed/fcmguard/GuardService.java'
       - '.github/workflows/install-check.yml'
 
 permissions:
@@ -51,7 +54,7 @@ jobs:
       - name: Build debug APK
         run: gradle :app:assembleDebug --stacktrace
 
-      - name: Install and launch on stock Android
+      - name: Install, launch and check MILLET behavior on stock Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
