@@ -6,6 +6,7 @@ on:
     branches: [ 'feature/**' ]
     paths:
       - 'tools/install_fcmguard.py'
+      - 'tools/ui_screenshots.sh'
       - '.github/workflows/install-check.yml'
 
 permissions:
@@ -59,9 +60,4 @@ jobs:
           profile: pixel_7
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            python3 tools/install_fcmguard.py --allow-legacy-target app/build/outputs/apk/debug/app-debug.apk
-            adb shell pm path com.reed.fcmguard | grep -F 'base.apk'
-            adb shell am start -W -n com.reed.fcmguard/.MainActivity
-            sleep 4
-            adb shell pidof com.reed.fcmguard
+          script: UI_PASSES=install bash tools/ui_screenshots.sh app/build/outputs/apk/debug/app-debug.apk install-check

@@ -63,7 +63,7 @@ tap_text() {
 }
 
 app_is_resumed() {
-  adb shell dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity:' | head -n 1 | grep -q "$PKG/"
+  adb shell dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity:' | sed -n '1p' | grep -q "$PKG/"
 }
 
 # Legacy (targetSdk 22) apps trigger system UI on stock Android: the "built for an
@@ -126,6 +126,22 @@ scroll_until_visible() {
 adb wait-for-device
 adb shell wm size
 adb shell wm density
+
+# Only on the disposable CI emulator. First launch may start Android's permission
+# review activity before there is an app process. Exercise the real review flow.
+if [[ "$UI_PASSES" == "install" ]]; then
+  python3 tools/install_fcmguard.py --allow-legacy-target "$APK" || exit 1
+  adb shell pm path "$PKG" | grep -F base.apk || exit 1
+  adb logcat -c
+  launch_fresh
+  if ! app_is_resumed || ! adb shell pidof "$PKG"; then
+    adb logcat -b crash -d
+    adb shell dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity:'
+    exit 1
+  fi
+  log "first launch reached FCM Guard"
+  exit 0
+fi
 
 adb install -r -t --bypass-low-target-sdk-block "$APK" || adb install -r -t "$APK"
 adb shell appops set "$PKG" WRITE_SETTINGS allow
