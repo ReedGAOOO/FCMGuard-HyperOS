@@ -417,7 +417,7 @@ public class MainActivity extends Activity {
                 startProtectionService();
                 SettingsGuard.Result result = SettingsGuard.repair(this);
                 if (result.changed) FcmReconnect.kick(this);
-                toast(getString(R.string.service_started));
+                toast(result.success ? getString(R.string.service_started) : result.message);
             } else {
                 SettingsGuard.setProtectionEnabled(this, false);
                 updateProtectionService();

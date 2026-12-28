@@ -44,6 +44,8 @@ final class NightRule {
     private final boolean knownBuild;
     private long retryAt;
     private long nextBroadcast;
+    private long writeWindowEnd;
+    private int recentWrites;
     private boolean recoveryPending;
 
     NightRule(Port port, int boot, boolean knownBuild) {
@@ -86,12 +88,11 @@ final class NightRule {
             // Null may also mean an unknown private key. Never create one on an unknown ROM.
             if (current == null && !knownBuild) return Result.UNSUPPORTED;
             boolean present = contains(current);
-            if (present && previous != null && !Objects.equals(current, previous.expected)) {
-                if (previous.verified) {
-                    previous = new Change(previous.before, previous.expected, previous.keepGms,
-                            false, previous.boot);
-                    port.save(previous);
-                }
+            if (present && previous != null && previous.verified
+                    && !Objects.equals(current, previous.expected)) {
+                previous = new Change(previous.before, previous.expected, previous.keepGms,
+                        false, previous.boot);
+                port.save(previous);
             }
             if (present && previous != null && previous.boot == boot) {
                 // An incomplete PUT cannot be treated as successfully verified after a restart.
@@ -99,6 +100,14 @@ final class NightRule {
                 retryAt = 0;
                 return recoveryPending ? recover(now) : Result.PRESENT;
             }
+
+            // A ROM may repeatedly overwrite successful PUTs. Allow the initial
+            // repair and one further change per minute, then wait for a later check.
+            if (now >= writeWindowEnd) {
+                writeWindowEnd = now + RETRY_MS;
+                recentWrites = 0;
+            }
+            if (!manual && recentWrites >= 2) return Result.FAILED;
 
             // Request one cache refresh on activation / reboot, never on ordinary callbacks.
             String candidate = present ? refresh(current) : append(current);
@@ -110,6 +119,7 @@ final class NightRule {
                 port.save(previous);
                 return failed(now);
             }
+            recentWrites++;
             if (!port.write(candidate)) {
                 port.save(previous);
                 return failed(now);
@@ -118,7 +128,8 @@ final class NightRule {
             boolean ownershipKnown = !present || previous == null || previous.verified;
             port.save(new Change(before, candidate, keep, ownershipKnown, boot));
             retryAt = 0;
-            return recover(now);
+            Result result = recover(now);
+            return ownershipKnown ? result : Result.LIMITED;
         } catch (RuntimeException deniedOrUnavailable) {
             return failed(now);
         }
@@ -144,6 +155,7 @@ final class NightRule {
     Result disable(Change change, boolean confirmed) {
         recoveryPending = false;
         retryAt = 0;
+        recentWrites = 0;
         try {
             if (change == null) return Result.OFF;
             if (!port.canWrite()) return Result.FAILED;
@@ -152,8 +164,7 @@ final class NightRule {
                 port.save(null);
                 return Result.OFF;
             }
-            boolean unchanged = change.verified
-                    && current.equals(change.expected);
+            boolean unchanged = change.verified && current.equals(change.expected);
             String restore;
             if (change.keepGms) {
                 // Undo a delimiter-only refresh only when it still matches our exact write.

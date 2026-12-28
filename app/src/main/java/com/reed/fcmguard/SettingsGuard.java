@@ -2,9 +2,9 @@ package com.reed.fcmguard;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
-import android.content.SharedPreferences;
 import android.provider.Settings;
 import java.util.Objects;
 
@@ -71,7 +71,12 @@ public final class SettingsGuard {
     }
 
     public static String read(Context context) {
-        return Settings.System.getString(context.getContentResolver(), getConfiguredKey(context));
+        try {
+            return Settings.System.getString(context.getContentResolver(), getConfiguredKey(context));
+        } catch (RuntimeException inaccessible) {
+            // Display-only path. Repair must distinguish read failure from an empty list.
+            return null;
+        }
     }
 
     public static boolean hasRequiredItem(Context context, String value) {
@@ -99,9 +104,18 @@ public final class SettingsGuard {
             return new Result(false, false, null, context.getString(R.string.night_reserved));
         }
         String required = getConfiguredRequiredItem(context);
-        String current = read(context);
+        if (required == null || required.trim().isEmpty() || required.indexOf(',') >= 0) {
+            return new Result(false, false, null, context.getString(R.string.write_rejected));
+        }
+        String current;
+        try {
+            current = Settings.System.getString(context.getContentResolver(), key);
+        } catch (RuntimeException inaccessible) {
+            return new Result(false, false, null, context.getString(R.string.write_failed,
+                    inaccessible.getClass().getSimpleName()));
+        }
 
-        if (hasRequiredItem(context, current)) {
+        if (containsPackage(current, required)) {
             rememberIfUseful(context, current);
             return new Result(true, false, current, context.getString(R.string.already_protected));
         }
@@ -121,7 +135,7 @@ public final class SettingsGuard {
             }
             saveLastGoodIfChanged(prefs, key, actual);
             return new Result(true, true, actual, context.getString(R.string.repaired));
-        } catch (Throwable t) {
+        } catch (RuntimeException t) {
             return new Result(false, false, current,
                     context.getString(R.string.write_failed, t.getClass().getSimpleName()));
         }

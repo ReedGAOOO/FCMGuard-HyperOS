@@ -40,6 +40,9 @@ public class GuardService extends Service {
     private final Runnable fallbackCheck = new Runnable() {
         @Override public void run() {
             if (destroyed) return;
+            if (observer == null && SettingsGuard.isProtectionEnabled(GuardService.this)) {
+                registerObserverIfNeeded();
+            }
             repair(false);
             if (NightGuard.enabled(GuardService.this)) {
                 reconcileNightObserver();

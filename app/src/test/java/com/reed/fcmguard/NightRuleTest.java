@@ -154,6 +154,38 @@ public class NightRuleTest {
         assertEquals("new", d.raw);
     }
 
+    @Test public void repeatedRomOverwritesCannotCauseAWriteLoop() {
+        check(0);
+        for (int i = 1; i <= 100; i++) {
+            d.raw = "rom";
+            check(i * 400L);
+        }
+        assertEquals(2, d.writes);
+        assertEquals(PRESENT, check(60_000));
+        assertEquals(3, d.writes);
+        assertEquals("rom_" + GMS, d.raw);
+    }
+
+    @Test public void failedCleanupCannotEraseRollbackRecord() {
+        d.raw = "a_b";
+        check(0);
+        d.reject = true;
+        assertEquals(FAILED, disable());
+        assertNotNull(d.journal);
+        d.reject = false;
+        assertEquals(OFF, disable());
+        assertEquals("a_b", d.raw);
+    }
+
+    @Test public void uncertainOwnershipSurvivesRebootRefresh() {
+        check(0);
+        d.raw = "external_" + GMS;
+        engine = new NightRule(d, 2, true);
+        assertEquals(LIMITED, check(10_000));
+        assertEquals(REVIEW, disable());
+        assertTrue(d.raw.startsWith("external_" + GMS));
+    }
+
     @Test public void independentRecoveryRequests() {
         d.failThaw = true;
         assertEquals(LIMITED, check(0));

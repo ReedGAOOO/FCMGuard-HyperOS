@@ -149,7 +149,9 @@ final class NightGuard implements NightRule.Port {
     }
 
     @Override public boolean write(String value) {
-        if (enabled(context) == writingCleanup) return false;
+        // A queued worker may have outlived a switch change on the main thread.
+        boolean expectedEnabled = !writingCleanup;
+        if (enabled(context) != expectedEnabled) return false;
         return Settings.System.putString(context.getContentResolver(), NightRule.KEY, value);
     }
 
