@@ -112,6 +112,9 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Test guard logic
+        run: gradle :app:testDebugUnitTest --stacktrace
+
       - name: Build release APK
         run: gradle :app:assembleRelease --stacktrace
 

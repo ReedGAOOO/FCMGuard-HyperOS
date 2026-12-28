@@ -3,8 +3,7 @@ package com.reed.fcmguard;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.provider.Settings;
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.Objects;
 
 public final class SettingsGuard {
     public static final String PREFS = "guard_state";
@@ -68,14 +67,7 @@ public final class SettingsGuard {
 
     /** True when the comma-separated whitelist {@code value} contains {@code packageName}. */
     public static boolean containsPackage(String value, String packageName) {
-        if (packageName == null || packageName.trim().isEmpty() || value == null || value.trim().isEmpty()) {
-            return false;
-        }
-        String wanted = packageName.trim();
-        for (String part : value.split(",")) {
-            if (wanted.equals(part.trim())) return true;
-        }
-        return false;
+        return MilletList.contains(value, packageName);
     }
 
     /**
@@ -97,27 +89,21 @@ public final class SettingsGuard {
             return new Result(true, false, current, context.getString(R.string.already_protected));
         }
 
-        LinkedHashSet<String> packages = parse(current);
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (packages.isEmpty()) {
-            packages.addAll(parse(prefs.getString(LAST_GOOD_PREFIX + key, null)));
-        }
-        if (packages.isEmpty()) {
-            packages.add("com.tencent.mm");
-            packages.add("com.android.vending");
-        }
-        if (required != null && !required.trim().isEmpty()) {
-            packages.add(required.trim());
-        }
-
-        String repaired = join(packages);
+        String repaired = MilletList.repair(current, prefs.getString(LAST_GOOD_PREFIX + key, null), required);
         try {
-            boolean ok = Settings.System.putString(context.getContentResolver(), key, repaired);
-            if (ok) {
-                saveLastGoodIfChanged(prefs, key, repaired);
-                return new Result(true, true, repaired, context.getString(R.string.repaired));
+            // The provider has no compare-and-set. Defer if we can already see a concurrent edit.
+            String latest = Settings.System.getString(context.getContentResolver(), key);
+            if (!Objects.equals(current, latest)
+                    || !Settings.System.putString(context.getContentResolver(), key, repaired)) {
+                return new Result(false, false, latest, context.getString(R.string.write_rejected));
             }
-            return new Result(false, false, current, context.getString(R.string.write_rejected));
+            String actual = Settings.System.getString(context.getContentResolver(), key);
+            if (!MilletList.verified(repaired, actual, required)) {
+                return new Result(false, false, actual, context.getString(R.string.write_rejected));
+            }
+            saveLastGoodIfChanged(prefs, key, actual);
+            return new Result(true, true, actual, context.getString(R.string.repaired));
         } catch (Throwable t) {
             return new Result(false, false, current,
                     context.getString(R.string.write_failed, t.getClass().getSimpleName()));
@@ -131,9 +117,8 @@ public final class SettingsGuard {
     private static void rememberIfUseful(Context context, String current) {
         if (current == null || current.trim().isEmpty()) return;
         String key = getConfiguredKey(context);
-        LinkedHashSet<String> packages = parse(current);
-        if (packages.isEmpty()) return;
-        String normalized = join(packages);
+        String normalized = MilletList.normalize(current);
+        if (normalized.isEmpty()) return;
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         saveLastGoodIfChanged(prefs, key, normalized);
     }
@@ -144,25 +129,6 @@ public final class SettingsGuard {
         if (!value.equals(old)) {
             prefs.edit().putString(prefKey, value).apply();
         }
-    }
-
-    private static LinkedHashSet<String> parse(String value) {
-        LinkedHashSet<String> out = new LinkedHashSet<>();
-        if (value == null) return out;
-        for (String part : value.split(",")) {
-            String p = part.trim();
-            if (!p.isEmpty()) out.add(p);
-        }
-        return out;
-    }
-
-    private static String join(Set<String> items) {
-        StringBuilder sb = new StringBuilder();
-        for (String item : items) {
-            if (sb.length() > 0) sb.append(',');
-            sb.append(item);
-        }
-        return sb.toString();
     }
 
     public static final class Result {
