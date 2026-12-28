@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="night_title">Ночная защита · Бета</string>
+    <string name="night_hint">Для задержек уведомлений в HyperOS 4. Исключение действует круглосуточно и может увеличить расход заряда.</string>
+    <string name="night_confirm">Только для HyperOS 4. Разрешить FCM Guard сохранять Сервисы Google Play в списке разрешённых игр и запрашивать переподключение? Функция не зависит от автоматической защиты. Исключение действует круглосуточно и может увеличить расход заряда. Доставка не гарантирована.</string>
+    <string name="night_present">При последней проверке Сервисы Google Play были в списке. Доставка не проверена.</string>
+    <string name="night_limited">Запись найдена. Не удалось подтвердить наблюдение, источник записи или запрос на переподключение.</string>
+    <string name="night_failed">Ошибка проверки. Проверьте разрешение на изменение системных настроек и повторите попытку.</string>
+    <string name="night_unsupported">Не удалось проверить прошивку или Сервисы Google Play.</string>
+    <string name="night_waiting">Ожидание первой проверки…</string>
+    <string name="night_pending">Наблюдение отключено. Перед включением проверьте оставшееся исключение.</string>
+    <string name="night_resolve">Проверить исключение</string>
+    <string name="night_retry">Проверить и исправить</string>
+    <string name="night_review">Возможно, список изменён извне. Сохранить его или удалить одну запись Сервисов Google Play? Удаление может повлиять на другие приложения.</string>
+    <string name="night_keep">Оставить</string>
+    <string name="night_remove">Удалить</string>
+    <string name="night_reserved">Для этого ключа используйте ночную защиту.</string>
+</resources>

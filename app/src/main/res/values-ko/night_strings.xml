@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="night_title">야간 보호 · 베타</string>
+    <string name="night_hint">HyperOS 4의 야간 알림 지연에 사용합니다. 예외가 하루 종일 적용되어 배터리 소모가 늘어날 수 있습니다.</string>
+    <string name="night_confirm">HyperOS 4 전용입니다. FCM Guard가 시스템 게임 허용 목록에 Google Play 서비스를 유지하고 재연결을 요청하도록 허용할까요? 자동 보호와 별도로 작동합니다. 예외가 하루 종일 적용되어 배터리 소모가 늘어날 수 있으며 알림 수신이 보장되지는 않습니다.</string>
+    <string name="night_present">마지막 확인 시 Google Play 서비스가 목록에 있었습니다. 푸시 수신은 확인되지 않았습니다.</string>
+    <string name="night_limited">항목은 있으나 모니터링, 등록 주체 또는 재연결 요청을 확인할 수 없습니다.</string>
+    <string name="night_failed">확인 실패. 시스템 설정 변경 권한을 확인하고 다시 시도하세요.</string>
+    <string name="night_unsupported">ROM 또는 Google Play 서비스를 확인할 수 없습니다.</string>
+    <string name="night_waiting">첫 확인 대기 중…</string>
+    <string name="night_pending">모니터링이 중지되었습니다. 다시 켜기 전에 남은 예외를 확인하세요.</string>
+    <string name="night_resolve">예외 확인</string>
+    <string name="night_retry">확인 및 복구</string>
+    <string name="night_review">목록이 외부에서 변경되었을 수 있습니다. 그대로 두거나 Google Play 서비스 항목 하나를 삭제할 수 있습니다. 삭제 시 다른 앱에 영향을 줄 수 있습니다.</string>
+    <string name="night_keep">유지</string>
+    <string name="night_remove">항목 삭제</string>
+    <string name="night_reserved">이 설정은 야간 보호에서 관리하세요.</string>
+</resources>

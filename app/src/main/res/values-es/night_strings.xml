@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="night_title">Protección nocturna · Beta</string>
+    <string name="night_hint">Para notificaciones tardías en HyperOS 4. La excepción se aplica todo el día y puede aumentar el consumo de batería.</string>
+    <string name="night_confirm">Solo para HyperOS 4. ¿Permitir que FCM Guard mantenga los Servicios de Google Play en la lista de juegos permitidos y solicite una reconexión? Funciona al margen de la protección automática. La excepción dura todo el día y puede consumir más batería. La entrega no está garantizada.</string>
+    <string name="night_present">Última revisión: Servicios de Google Play en la lista. Entrega sin verificar.</string>
+    <string name="night_limited">Entrada presente. No se pudo confirmar la supervisión, el origen o la solicitud de reconexión.</string>
+    <string name="night_failed">Error de comprobación. Revisa el permiso para modificar ajustes del sistema y vuelve a intentarlo.</string>
+    <string name="night_unsupported">No se pudo verificar la ROM o los Servicios de Google Play.</string>
+    <string name="night_waiting">Esperando la primera revisión…</string>
+    <string name="night_pending">Supervisión desactivada. Revisa la excepción antes de volver a activar.</string>
+    <string name="night_resolve">Revisar excepción</string>
+    <string name="night_retry">Comprobar y reparar</string>
+    <string name="night_review">Otra aplicación pudo cambiar la lista. ¿Mantenerla o quitar una entrada de Servicios de Google Play? Quitarla puede afectar a otras aplicaciones.</string>
+    <string name="night_keep">Mantener</string>
+    <string name="night_remove">Quitar</string>
+    <string name="night_reserved">Usa la protección nocturna para esta clave.</string>
+</resources>

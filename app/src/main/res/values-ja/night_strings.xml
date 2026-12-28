@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="night_title">夜間保護 · ベータ</string>
+    <string name="night_hint">HyperOS 4 の夜間の通知遅延向け。例外設定は終日有効で、消費電力が増える可能性があります。</string>
+    <string name="night_confirm">HyperOS 4 専用です。FCM Guard が Google Play 開発者サービスをシステムのゲーム許可リストに維持し、再接続を要求することを許可しますか？ 自動保護とは独立しています。例外設定は終日有効で、消費電力が増える可能性があります。通知の到着は保証されません。</string>
+    <string name="night_present">前回の確認時に Google Play 開発者サービスが登録されていました。通知の到着は未確認です。</string>
+    <string name="night_limited">登録済みですが、監視、登録元、再接続の要求の一部を確認できませんでした。</string>
+    <string name="night_failed">確認に失敗しました。システム設定の変更権限を確認して再試行してください。</string>
+    <string name="night_unsupported">ROM または Google Play 開発者サービスを確認できません。</string>
+    <string name="night_waiting">初回確認を待っています…</string>
+    <string name="night_pending">監視は停止中です。再度有効にする前に残っている例外を確認してください。</string>
+    <string name="night_resolve">例外を確認</string>
+    <string name="night_retry">確認して修復</string>
+    <string name="night_review">リストが外部で変更された可能性があります。現状を維持しますか？ Google Play 開発者サービスの項目を 1 件削除すると、他のアプリに影響する場合があります。</string>
+    <string name="night_keep">維持</string>
+    <string name="night_remove">1 件削除</string>
+    <string name="night_reserved">この設定には夜間保護を使用してください。</string>
+</resources>

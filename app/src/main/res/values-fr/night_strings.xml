@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="night_title">Protection nocturne · Bêta</string>
+    <string name="night_hint">Pour les notifications retardées sous HyperOS 4. La dérogation active toute la journée peut augmenter la consommation.</string>
+    <string name="night_confirm">HyperOS 4 uniquement. Autoriser FCM Guard à maintenir les services Google Play dans la liste des jeux autorisés et à demander une reconnexion ? Cette fonction est indépendante de la protection automatique. La dérogation permanente peut consommer plus de batterie. La réception reste incertaine.</string>
+    <string name="night_present">Dernier contrôle : services Google Play présents. Réception non vérifiée.</string>
+    <string name="night_limited">Entrée trouvée. Surveillance, origine ou demande de reconnexion non confirmée.</string>
+    <string name="night_failed">Échec du contrôle. Vérifiez le droit de modifier les paramètres système, puis réessayez.</string>
+    <string name="night_unsupported">Impossible de vérifier la ROM ou les services Google Play.</string>
+    <string name="night_waiting">En attente du premier contrôle…</string>
+    <string name="night_pending">Surveillance arrêtée. Vérifiez la dérogation restante avant de réactiver.</string>
+    <string name="night_resolve">Vérifier la dérogation</string>
+    <string name="night_retry">Vérifier et réparer</string>
+    <string name="night_review">La liste a pu être modifiée ailleurs. Garder la liste ou supprimer une entrée des services Google Play ? Le retrait peut affecter d’autres applications.</string>
+    <string name="night_keep">Garder</string>
+    <string name="night_remove">Supprimer</string>
+    <string name="night_reserved">Utilisez la protection nocturne pour cette clé.</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="night_title">Nachtschutz · Beta</string>
+    <string name="night_hint">Bei verspäteten Benachrichtigungen unter HyperOS 4. Die Ausnahme gilt ganztägig und kann den Akku stärker belasten.</string>
+    <string name="night_confirm">Nur für HyperOS 4. Darf FCM Guard die Google Play-Dienste auf der Spiele-Ausnahmeliste halten und eine neue Verbindung anfordern? Dies funktioniert unabhängig vom automatischen Schutz. Die ganztägige Ausnahme kann mehr Strom verbrauchen. Die Zustellung ist nicht garantiert.</string>
+    <string name="night_present">Letzte Prüfung: Google Play-Dienste auf der Liste. Zustellung ungeprüft.</string>
+    <string name="night_limited">Eintrag gefunden. Überwachung, Herkunft oder Verbindungsanfrage unbestätigt.</string>
+    <string name="night_failed">Prüfung fehlgeschlagen. Berechtigung zum Ändern der Systemeinstellungen prüfen und erneut versuchen.</string>
+    <string name="night_unsupported">ROM oder Google Play-Dienste nicht verifizierbar.</string>
+    <string name="night_waiting">Warten auf erste Prüfung…</string>
+    <string name="night_pending">Überwachung aus. Vor dem Aktivieren die verbleibende Ausnahme prüfen.</string>
+    <string name="night_resolve">Ausnahme prüfen</string>
+    <string name="night_retry">Prüfen und reparieren</string>
+    <string name="night_review">Die Liste wurde möglicherweise extern geändert. Liste beibehalten oder einen Eintrag der Google Play-Dienste entfernen? Dies kann andere Apps betreffen.</string>
+    <string name="night_keep">Beibehalten</string>
+    <string name="night_remove">Entfernen</string>
+    <string name="night_reserved">Diesen Schlüssel über den Nachtschutz verwalten.</string>
+</resources>

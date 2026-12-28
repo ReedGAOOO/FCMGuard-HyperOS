@@ -51,7 +51,7 @@ Also new in 2.0:
 - **No root or Shizuku** — uses the user-grantable **Modify system settings** permission instead of root, persistent ADB, Accessibility, VPN, overlay, or device-admin privileges.
 - **Finance-app friendly** — keeps the implementation deliberately low-privilege for better compatibility with security-sensitive apps.
 - **Low background power** — exact event-driven monitoring is the main path; the 30-minute fallback is in-process and does not deliberately wake a sleeping phone.
-- **Reconnects only when needed** — FCM/MCS reconnect broadcasts are sent only after a real whitelist repair or a manual request.
+- **Reconnects only when needed** — FCM/MCS reconnect broadcasts are sent after a verified repair, a night-rule refresh or a manual request.
 - **Optional persistent notification** — foreground mode uses a visible-but-silent notification channel for stronger process survival; quiet background mode remains available.
 - **FCM app assistant** — scans likely Firebase/GCM clients and, when HyperOS exposes the vendor AppOps state, shows read-only Autostart status with automatic re-check after returning from system settings.
 - **Native dark mode** — System / Light / Dark, with **System** as the default.
@@ -140,14 +140,22 @@ flowchart TD
 
 FCM Guard intentionally uses `compileSdk 35` with `targetSdk 22`. The modern compile SDK keeps current tooling, while the legacy target preserves the compatibility path needed to write Xiaomi's vendor-private `Settings.System` key with the user-grantable **Modify system settings** permission and without root/Shizuku.
 
+## Experimental HyperOS 4 night protection
+
+If notifications stop overnight even with Google Play services in MILLET, try **Protection → Night protection · Beta** on a test phone running HyperOS 4. This separate switch is **off by default**. It can increase battery usage because the exemption applies all day. Leave it off if normal delivery works.
+
+The mechanism follows [rsps1008’s PR #13](https://github.com/ReedGAOOO/FCMGuard-HyperOS/pull/13). It monitors `com.miui.game.allowlist` for an exact Google Play services entry. Activation and a detected reboot can toggle a trailing underscore to request a framework cache refresh. Writes are checked by reading the full value back. Thaw and reconnect requests are best effort. A list entry does not establish that GMS is running or that any push arrived.
+
+Turn it off before clearing app data or uninstalling so FCM Guard can undo its change. It preserves pre-existing GMS entries. If the list changed outside the app, choose **Review cleanup** and keep the list when unsure. Regrant **Modify system settings** to retry a failed cleanup. See the [validation checklist](docs/night-protection.md).
+
 ## Low-power design
 
-- Exact `ContentObserver` only for `MILLET_NO_RESTRICT_APP`.
+- One exact content observer per enabled rule. Both share one service.
 - ~400 ms debounce after an observed change.
 - 30-minute in-process fallback instead of rapid polling.
 - No `AlarmManager`, repeating exact alarm, or WakeLock for the fallback.
-- No write when GMS is already present.
-- No reconnect broadcast unless a repair actually happened or the user requests one.
+- No cosmetic MILLET writes. Repairs preserve comma spacing and verify all packages before requesting a reconnect.
+- Night recovery requests are rate limited and may be retried after failure.
 
 ## Persistent notification
 
