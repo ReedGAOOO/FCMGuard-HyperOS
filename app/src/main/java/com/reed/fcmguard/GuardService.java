@@ -6,7 +6,6 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -26,6 +25,11 @@ public class GuardService extends Service {
     private static final long FALLBACK_INTERVAL_MS = 30L * 60L * 1000L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ContentObserver observer;
+    private ContentObserver nightObserver;
+    private boolean destroyed;
+    private final Runnable nightRepair = () -> {
+        if (!destroyed) NightGuard.check(this, false);
+    };
     private String observedKey;
     private String observedRequiredItem;
     private boolean foreground;
@@ -35,7 +39,12 @@ public class GuardService extends Service {
 
     private final Runnable fallbackCheck = new Runnable() {
         @Override public void run() {
+            if (destroyed) return;
             repair(false);
+            if (NightGuard.enabled(GuardService.this)) {
+                reconcileNightObserver();
+                NightGuard.check(GuardService.this, false);
+            }
             handler.postDelayed(this, FALLBACK_INTERVAL_MS);
         }
     };
@@ -48,7 +57,7 @@ public class GuardService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
-        SettingsGuard.rememberIfUseful(this);
+        if (SettingsGuard.isProtectionEnabled(this)) SettingsGuard.rememberIfUseful(this);
         // Observer, foreground state and the first check are set up in onStartCommand(),
         // which always follows onCreate() for this started-only service.
     }
@@ -59,18 +68,25 @@ public class GuardService extends Service {
      * running a full repair each time.
      */
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        SettingsGuard.setProtectionEnabled(this, true);
+        // Only the user changes either preference. A sticky restart must never enable MILLET.
+        if (!SettingsGuard.needsService(this)) {
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
         applyExecutionMode();
         boolean configChanged = registerObserverIfNeeded();
-        if (configChanged || !fallbackScheduled) {
-            handler.removeCallbacks(fallbackCheck);
-            handler.post(fallbackCheck);
+        boolean nightStarted = reconcileNightObserver();
+        if (!fallbackScheduled) {
+            handler.postDelayed(fallbackCheck, FALLBACK_INTERVAL_MS);
             fallbackScheduled = true;
         }
+        if (configChanged) repair(false);
+        if (nightStarted) NightGuard.check(this, false);
         return START_STICKY;
     }
 
     private void repair(boolean notifyFailure) {
+        if (destroyed || !SettingsGuard.isProtectionEnabled(this)) return;
         SettingsGuard.Result result = SettingsGuard.repair(this);
         if (result.changed) {
             FcmReconnect.kick(this);
@@ -86,6 +102,14 @@ public class GuardService extends Service {
      * is worthwhile.
      */
     private boolean registerObserverIfNeeded() {
+        if (!SettingsGuard.isProtectionEnabled(this)) {
+            handler.removeCallbacks(repairDebounced);
+            unregister(observer);
+            observer = null;
+            observedKey = null;
+            observedRequiredItem = null;
+            return false;
+        }
         String key = SettingsGuard.getConfiguredKey(this);
         String requiredItem = SettingsGuard.getConfiguredRequiredItem(this);
         boolean keyChanged = observer == null || !key.equals(observedKey);
@@ -93,20 +117,56 @@ public class GuardService extends Service {
         observedRequiredItem = requiredItem;
         if (!keyChanged) return changed;
 
-        ContentResolver resolver = getContentResolver();
-        try {
-            if (observer != null) resolver.unregisterContentObserver(observer);
-        } catch (Throwable ignored) {}
+        unregister(observer);
 
         observer = new ContentObserver(handler) {
             @Override public void onChange(boolean selfChange, Uri uri) {
+                if (destroyed || this != observer) return;
                 handler.removeCallbacks(repairDebounced);
                 handler.postDelayed(repairDebounced, 400L);
             }
         };
-        resolver.registerContentObserver(Settings.System.getUriFor(key), false, observer);
+        if (!register(key, observer)) observer = null;
         observedKey = key;
         return true;
+    }
+
+    private boolean reconcileNightObserver() {
+        if (!NightGuard.enabled(this)) {
+            handler.removeCallbacks(nightRepair);
+            unregister(nightObserver);
+            nightObserver = null;
+            NightGuard.observing = false;
+            return false;
+        }
+        if (nightObserver != null) return false;
+        ContentObserver candidate = new ContentObserver(handler) {
+            @Override public void onChange(boolean selfChange, Uri uri) {
+                if (destroyed || this != nightObserver) return;
+                handler.removeCallbacks(nightRepair);
+                handler.postDelayed(nightRepair, 400L);
+            }
+        };
+        NightGuard.observing = register(NightRule.KEY, candidate);
+        if (NightGuard.observing) nightObserver = candidate;
+        // Even a ROM denying observers can still support the in-process fallback.
+        return true;
+    }
+
+    private boolean register(String key, ContentObserver candidate) {
+        try {
+            getContentResolver().registerContentObserver(Settings.System.getUriFor(key), false, candidate);
+            return true;
+        } catch (RuntimeException denied) {
+            return false;
+        }
+    }
+
+    private void unregister(ContentObserver candidate) {
+        if (candidate == null) return;
+        try {
+            getContentResolver().unregisterContentObserver(candidate);
+        } catch (RuntimeException ignored) {}
     }
 
     private void applyExecutionMode() {
@@ -174,11 +234,12 @@ public class GuardService extends Service {
     }
 
     @Override public void onDestroy() {
+        destroyed = true;
         handler.removeCallbacksAndMessages(null);
         fallbackScheduled = false;
-        try {
-            if (observer != null) getContentResolver().unregisterContentObserver(observer);
-        } catch (Throwable ignored) {}
+        unregister(observer);
+        unregister(nightObserver);
+        NightGuard.observing = false;
         super.onDestroy();
     }
 

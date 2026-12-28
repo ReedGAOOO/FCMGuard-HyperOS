@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="night_title">夜间保护 · 实验性</string>
+    <string name="night_hint">适用于 HyperOS 4 夜间推送延迟。额外豁免全天生效，可能增加耗电。</string>
+    <string name="night_confirm">仅供 HyperOS 4 测试。允许 FCM Guard 将 Google Play 服务保留在系统游戏白名单中，并请求重连吗？该功能独立于自动保护。豁免全天生效，可能增加耗电，无法保证推送送达。</string>
+    <string name="night_present">上次检查时 Google Play 服务已在白名单内。推送送达情况尚未验证。</string>
+    <string name="night_limited">已找到白名单项，监听、条目归属或重连请求未能全部确认。</string>
+    <string name="night_failed">检查失败。请确认已授予“修改系统设置”权限后重试。</string>
+    <string name="night_unsupported">无法确认系统版本或 Google Play 服务是否可用。</string>
+    <string name="night_waiting">正在等待首次检查…</string>
+    <string name="night_pending">监听已停止。再次开启前，请先处理剩余的豁免项。</string>
+    <string name="night_resolve">处理剩余豁免</string>
+    <string name="night_retry">检查并修复</string>
+    <string name="night_review">白名单可能被其他程序修改。保留现状，还是移除一条 Google Play 服务记录？移除可能影响其他应用。</string>
+    <string name="night_keep">保留现状</string>
+    <string name="night_remove">移除一项</string>
+    <string name="night_reserved">请使用“夜间保护”管理此设置项。</string>
+</resources>

@@ -1,6 +1,9 @@
 package com.reed.fcmguard;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.SharedPreferences;
 import android.provider.Settings;
 import java.util.Objects;
@@ -21,6 +24,16 @@ public final class SettingsGuard {
     public static String getConfiguredRequiredItem(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString("required_item", context.getString(R.string.default_required_item));
+    }
+
+    static boolean canWrite(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) return Settings.System.canWrite(context);
+        return context.checkCallingOrSelfPermission(Manifest.permission.WRITE_SETTINGS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static boolean needsService(Context context) {
+        return isProtectionEnabled(context) || NightGuard.enabled(context);
     }
 
     public static boolean isProtectionEnabled(Context context) {
@@ -76,11 +89,15 @@ public final class SettingsGuard {
      * important because the common background path should be practically idle.
      */
     public static synchronized Result repair(Context context) {
-        if (!Settings.System.canWrite(context)) {
+        if (!canWrite(context)) {
             return new Result(false, false, read(context), context.getString(R.string.permission_missing));
         }
 
         String key = getConfiguredKey(context);
+        // The night allowlist is not CSV. Never let Advanced configuration overwrite it.
+        if (NightRule.KEY.equals(key)) {
+            return new Result(false, false, null, context.getString(R.string.night_reserved));
+        }
         String required = getConfiguredRequiredItem(context);
         String current = read(context);
 

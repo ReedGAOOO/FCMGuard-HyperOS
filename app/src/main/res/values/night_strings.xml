@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="night_title">Night protection · Beta</string>
+    <string name="night_hint">For delayed notifications on HyperOS 4. This extra exemption applies all day and may increase battery use.</string>
+    <string name="night_confirm">For HyperOS 4 only. Allow FCM Guard to keep Google Play services on the system game allowlist and request a reconnect? This runs independently of automatic protection. The exemption applies all day and may increase battery use. Delivery is not guaranteed.</string>
+    <string name="night_present">Last check found Google Play services on the list. Push delivery is unverified.</string>
+    <string name="night_limited">Entry found. Monitoring, ownership or reconnect could not be verified.</string>
+    <string name="night_failed">Check failed. Review Modify system settings access and retry.</string>
+    <string name="night_unsupported">Cannot verify the ROM or Google Play services.</string>
+    <string name="night_waiting">Waiting for the first check…</string>
+    <string name="night_pending">Monitoring is off. Review the remaining exemption before enabling again.</string>
+    <string name="night_resolve">Review cleanup</string>
+    <string name="night_retry">Check and repair</string>
+    <string name="night_review">The list may have changed outside FCM Guard. Keep it as is, or remove one Google Play services entry? Removing it may affect other apps.</string>
+    <string name="night_keep">Keep list</string>
+    <string name="night_remove">Remove entry</string>
+    <string name="night_reserved">Use Night protection for this system key.</string>
+</resources>

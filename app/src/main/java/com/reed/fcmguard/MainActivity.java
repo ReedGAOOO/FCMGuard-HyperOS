@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
     private Button scanFcmAppsBtn;
     private Switch protectionSwitch;
     private Switch notificationSwitch;
+    private NightPanel nightPanel;
     private Button permissionBtn;
     private RadioGroup appearanceGroup;
     private StickyDashboardLayout dashboard;
@@ -138,6 +139,8 @@ public class MainActivity extends Activity {
         setupAppearance();
         setupGlassMaterial();
         setupSwitches();
+        nightPanel = new NightPanel(this, this::openWriteSettings, this::updateProtectionService,
+                () -> refreshStatus(null));
         bindActions();
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_THEME_PANEL)) {
             // Recreated for a theme switch: keep the picker open, scrolled where it was.
@@ -163,15 +166,15 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         // Android is about to recreate the page itself (see PageTransition.captureForRelaunch).
         if (isChangingConfigurations()) PageTransition.captureForRelaunch(this);
+        nightPanel.pause();
         super.onPause();
     }
 
     @Override protected void onResume() {
         super.onResume();
         configureFullEdgeToEdge();
-        if (SettingsGuard.isProtectionEnabled(this) &&
-                SettingsGuard.usePersistentNotification(this) &&
-                GuardService.canShowPersistentNotification(this)) {
+        nightPanel.resume();
+        if (SettingsGuard.needsService(this)) {
             startProtectionService();
         }
         refreshStatus(null);
@@ -396,7 +399,7 @@ public class MainActivity extends Activity {
 
             if (checked) {
                 SettingsGuard.saveConfig(this, keyEdit.getText().toString(), itemEdit.getText().toString());
-                if (!Settings.System.canWrite(this)) {
+                if (!SettingsGuard.canWrite(this)) {
                     SettingsGuard.setProtectionEnabled(this, false);
                     suppressSwitchCallbacks = true;
                     protectionSwitch.setChecked(false);
@@ -416,8 +419,8 @@ public class MainActivity extends Activity {
                 if (result.changed) FcmReconnect.kick(this);
                 toast(getString(R.string.service_started));
             } else {
-                stopService(new Intent(this, GuardService.class));
                 SettingsGuard.setProtectionEnabled(this, false);
+                updateProtectionService();
                 toast(getString(R.string.service_stopped));
             }
             refreshStatus(null);
@@ -432,7 +435,7 @@ public class MainActivity extends Activity {
                 notificationAccessPending = false;
                 uiHandler.removeCallbacks(notificationAccessFollowUp);
             }
-            if (SettingsGuard.isProtectionEnabled(this)) startProtectionService();
+            if (SettingsGuard.needsService(this)) startProtectionService();
             refreshStatus(null);
         });
     }
@@ -450,6 +453,7 @@ public class MainActivity extends Activity {
 
         findViewById(R.id.protectNowBtn).setOnClickListener(v -> {
             SettingsGuard.saveConfig(this, keyEdit.getText().toString(), itemEdit.getText().toString());
+            if (SettingsGuard.isProtectionEnabled(this)) startProtectionService();
             SettingsGuard.Result result = SettingsGuard.repair(this);
             if (result.changed) FcmReconnect.kick(this);
             refreshStatus(result.message);
@@ -746,6 +750,18 @@ public class MainActivity extends Activity {
         return background;
     }
 
+    private void updateProtectionService() {
+        if (SettingsGuard.needsService(this)) {
+            if (NightGuard.enabled(this) && SettingsGuard.usePersistentNotification(this)) {
+                ensurePersistentNotificationAccess();
+            }
+            startProtectionService();
+        } else {
+            stopService(new Intent(this, GuardService.class));
+        }
+        refreshStatus(null);
+    }
+
     private void startProtectionService() {
         Intent service = new Intent(this, GuardService.class);
         try {
@@ -844,7 +860,7 @@ public class MainActivity extends Activity {
     }
 
     private void refreshStatus(String firstLine) {
-        boolean canWrite = Settings.System.canWrite(this);
+        boolean canWrite = SettingsGuard.canWrite(this);
         boolean enabled = SettingsGuard.isProtectionEnabled(this);
         boolean notification = SettingsGuard.usePersistentNotification(this);
         String current = SettingsGuard.read(this);
@@ -866,7 +882,9 @@ public class MainActivity extends Activity {
                 selfAutostart == AutostartStatusReader.Status.PARTIAL;
         boolean selfOk = selfWhitelisted && !selfAutostartOff;
 
-        if (enabled && canWrite && present && selfOk) {
+        if (NightPanel.needsAttention(this)) {
+            setHeadline(R.string.status_attention, R.attr.pal_red, R.drawable.ic_status_attention);
+        } else if (enabled && canWrite && present && selfOk) {
             setHeadline(R.string.status_protected, R.attr.pal_green, R.drawable.ic_status_protected);
         } else if (canWrite && present && selfOk) {
             setHeadline(R.string.status_ready, R.attr.pal_blue, R.drawable.ic_status_ready);
@@ -880,7 +898,7 @@ public class MainActivity extends Activity {
 
         int autostartTone = selfAutostart == AutostartStatusReader.Status.ENABLED ? TONE_GOOD
                 : selfAutostart == AutostartStatusReader.Status.UNKNOWN ? TONE_NEUTRAL : TONE_BAD;
-        boolean visibleForeground = notification && enabled && GuardService.canShowPersistentNotification(this);
+        boolean visibleForeground = notification && SettingsGuard.needsService(this) && GuardService.canShowPersistentNotification(this);
 
         java.util.List<StatusItem> items = new java.util.ArrayList<>();
         items.add(new StatusItem(R.string.status_label_permission,

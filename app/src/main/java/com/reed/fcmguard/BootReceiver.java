@@ -7,7 +7,10 @@ import android.os.Build;
 
 public class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
-        if (!SettingsGuard.isProtectionEnabled(context)) return;
+        String action = intent == null ? null : intent.getAction();
+        if (!Intent.ACTION_BOOT_COMPLETED.equals(action)
+                && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) return;
+        if (!SettingsGuard.needsService(context)) return;
 
         Intent service = new Intent(context, GuardService.class);
         try {
