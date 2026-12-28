@@ -74,6 +74,16 @@ Also new in 2.0:
 9. Optional: tap **Open FCM diagnostics** to open Google Play services diagnostics and inspect the `mtalk.google.com:5228` connection.
 10. If one app still receives notifications late while other FCM apps are normal, configure that app separately. For apps such as **WhatsApp**, set **Battery saver / Battery optimization → No restrictions** in HyperOS; enabling **Autostart** is also recommended when available.
 
+### System compatibility
+
+| System | Coverage |
+| --- | --- |
+| China ROM HyperOS 3 and 4 | Primary targets. Working Google Play services required. Behavior varies by build. |
+| HyperOS 1 and 2 | Unverified. Installing the APK does not establish that HyperOS uses this whitelist. |
+| Other systems or regions | The mechanism is unconfirmed. Avoid creating absent settings manually. |
+
+On older HyperOS builds, first inspect the whitelist. Change the **No restrictions** battery setting for a test app, then restore its original setting. If the list stays empty or does not track that change, leave automatic protection off. Report the device model, full ROM build, Android version and whether the list changed. No package list is needed.
+
 <a id="install-help"></a>
 
 ### Installation blocked on Android 14 or newer (−29)
