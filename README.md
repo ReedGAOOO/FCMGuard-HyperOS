@@ -61,6 +61,8 @@ Also new in 2.0:
 
 ## Quick setup
 
+> Installation error −29? See [Android 14+ installation help](#install-help).
+
 1. Install the latest APK from **GitHub Releases**. Upgrading from v1.5.x to v2.0 or later: uninstall the old version first, because releases are now signed with a new key.
 2. On first launch HyperOS shows a permission list (FCM Guard deliberately targets SDK 22, so the system asks you to review legacy permissions). Keep **Modify system settings** (required) and **Access list of installed apps** (used only by the FCM app scanner) on. Everything else (shortcuts, lock screen, background windows, clipboard, media volume, motion sensors, wallpaper) is unused and can stay off.
 3. Open FCM Guard. If the status card still shows **Modify settings** as **Not granted**, tap **Grant Modify system settings**.
@@ -71,6 +73,26 @@ Also new in 2.0:
 8. Optional: scan **FCM apps**. If HyperOS exposes readable Autostart state, the list marks apps as Enabled / Partial / Disabled / Unknown and refreshes after you return from **Configure all in HyperOS**. If the ROM blocks the query, FCM Guard shows a clear Unknown/unavailable fallback instead of guessing.
 9. Optional: tap **Open FCM diagnostics** to open Google Play services diagnostics and inspect the `mtalk.google.com:5228` connection.
 10. If one app still receives notifications late while other FCM apps are normal, configure that app separately. For apps such as **WhatsApp**, set **Battery saver / Battery optimization → No restrictions** in HyperOS; enabling **Autostart** is also recommended when available.
+
+<a id="install-help"></a>
+
+### Installation blocked on Android 14 or newer (−29)
+
+A generic −29 does not identify the cause. Android [14](https://developer.android.com/about/versions/14/behavior-changes-all#minimum-target-api-level) and [15](https://developer.android.com/about/versions/15/behavior-changes-all#minimum-target-api-level) can reject new installs targeting API 22. Raising the target alone would break the private Settings write path on affected systems.
+
+For a **trusted build on your own test device**, use current [Platform Tools](https://developer.android.com/tools/releases/platform-tools), authorize one computer for USB debugging and run `adb install -r FCMGuard-HyperOS.apk` from the APK directory. **Only** if the output reports `INSTALL_FAILED_DEPRECATED_SDK_VERSION` and `found 22`, Android provides a per-install test option:
+
+```sh
+adb install -r --bypass-low-target-sdk-block FCMGuard-HyperOS.apk
+```
+
+From a checkout, the equivalent Python 3 helper runs a normal install first and retries once only for that exact error with explicit opt-in:
+
+```sh
+python3 tools/install_fcmguard.py --allow-legacy-target FCMGuard-HyperOS.apk
+```
+
+The exception allows an app using the legacy permission model. Review permissions, revoke USB debugging authorizations and turn debugging off after testing. No ongoing computer connection is needed. A signature mismatch, managed device policy or another error needs separate diagnosis. Do not uninstall to troubleshoot −29. If blocked, report the model, full ROM version and exact install error without device identifiers.
 
 > FCM Guard is mainly for China-ROM HyperOS 3 and HyperOS 4 devices where Google services work normally but PowerKeeper / Greezer can still interrupt the background FCM connection.
 

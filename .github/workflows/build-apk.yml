@@ -32,6 +32,9 @@ jobs:
       - name: Check responsive layout profiles
         run: python3 tools/check_layout_profiles.py
 
+      - name: Test installation helper
+        run: python3 -m unittest discover -s tools -p 'test_install_fcmguard.py'
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:

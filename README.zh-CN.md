@@ -61,6 +61,8 @@
 
 ## 快速使用
 
+> 遇到安装错误 -29？请先看 [Android 14 及以上安装排查](#install-help)。
+
 1. 直接从 **GitHub Releases** 下载并安装最新版 APK。从 v1.5.x 升级到 v2.0 及以后版本时，需要先卸载旧版（新版本改用了新的签名密钥）。
 2. 首次打开时，HyperOS 会弹出权限确认列表（FCM Guard 有意使用 targetSdk 22，系统会要求确认旧式权限）。请保持 **修改系统设置**（必需）和 **读取已安装应用列表**（仅 FCM App 助手扫描时使用）开启；其余项目（桌面快捷方式、锁屏显示、后台弹出界面、剪贴板、媒体音量、动作传感器、动态壁纸等）均未使用，保持关闭即可。
 3. 打开 FCM Guard。若状态卡中 **修改系统设置** 仍显示 **未授权**，点击 **授予“修改系统设置”**。
@@ -72,6 +74,26 @@
 9. 可选：点击 **打开 FCM 诊断**，进入 Google Play 服务诊断界面，检查 `mtalk.google.com:5228` 连接状态。
 10. 如果只有某个 App 仍出现通知延迟，而其他 FCM App 正常，请单独调整该 App 的后台策略。对于 **WhatsApp** 等即时通讯 App，建议设置为：**WhatsApp → 电池优化 / 省电策略 → 无限制（No restrictions）**；若系统提供自启动选项，也建议为该 App 开启 **自启动**。
 11. 为减少金融 App 的兼容风险，除非确有需要，建议保持开发者选项 / USB 调试 / 无线调试关闭。
+
+<a id="install-help"></a>
+
+### Android 14 及以上安装失败（-29）
+
+仅凭 -29 不能判断原因。[Android 14](https://developer.android.com/about/versions/14/behavior-changes-all#minimum-target-api-level) 和 [Android 15](https://developer.android.com/about/versions/15/behavior-changes-all#minimum-target-api-level) 可能拦截目标 SDK 为 22 的新安装。直接提高目标 SDK 会影响部分系统的私有白名单写入。
+
+仅在自己的测试设备上安装**来源可信的官方包或自行构建的 APK**。使用新版 [Platform Tools](https://developer.android.com/tools/releases/platform-tools)，开启 USB 调试，仅授权一台可信电脑，在 APK 所在目录执行 `adb install -r FCMGuard-HyperOS.apk`。**仅当**输出包含 `INSTALL_FAILED_DEPRECATED_SDK_VERSION` 和 `found 22` 时，可使用 Android 提供的单次测试安装选项。
+
+```sh
+adb install -r --bypass-low-target-sdk-block FCMGuard-HyperOS.apk
+```
+
+也可在项目根目录使用 Python 3 安装助手。它先尝试正常安装，只有显式指定下列参数且命中上述错误时，才重试一次。
+
+```sh
+python3 tools/install_fcmguard.py --allow-legacy-target FCMGuard-HyperOS.apk
+```
+
+这一选项允许安装使用旧权限模型的应用。安装后请检查权限、撤销 USB 调试授权并关闭调试，日常使用无需连接电脑。遇到签名冲突、设备管理限制或其他错误，请单独排查。不要为排查 -29 直接卸载旧版。反馈时请附机型、完整系统版本和去除设备标识的安装报错。
 
 > FCM Guard 主要针对中国版 HyperOS 3 和 HyperOS 4：Google 服务本身可以正常使用，但 PowerKeeper / Greezer 仍可能在后台限制 GMS，造成 FCM 推送延迟或中断。
 
